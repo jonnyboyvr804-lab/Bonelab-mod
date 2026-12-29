@@ -1,0 +1,47 @@
+name: Build TCD FOR LIFE
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Check reference files
+        shell: pwsh
+        run: |
+          $files = @(
+            "References/MelonLoader.dll",
+            "References/BoneLib.dll",
+            "References/UnityEngine.CoreModule.dll",
+            "References/0Harmony.dll",
+            "References/Il2CppSLZ.Marrow (1).dll"
+          )
+
+          foreach ($file in $files) {
+            if (!(Test-Path $file)) {
+              Write-Error "Missing reference: $file"
+              exit 1
+            }
+          }
+
+      - name: Build TCD FOR LIFE
+        run: dotnet build TCDForLife.csproj --configuration Release
+
+      - name: Upload mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: TCD-FOR-LIFE
+          path: bin/Release/net8.0/TCDForLife.dll
