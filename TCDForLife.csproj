@@ -11,6 +11,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+  
+  <Reference Include="Il2CppInterop.Runtime">
+  <HintPath>References/Il2CppInterop.Runtime.dll</HintPath>
+  <Private>false</Private>
+</Reference>
 
     <Reference Include="MelonLoader">
       <HintPath>References/MelonLoader.dll</HintPath>
