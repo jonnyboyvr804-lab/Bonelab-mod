@@ -6,9 +6,12 @@ on:
       - "**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
       - name: Download repository
@@ -20,22 +23,19 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Check reference files
-        shell: pwsh
         run: |
-          $files = @(
-            "References/MelonLoader.dll",
-            "References/BoneLib.dll",
-            "References/UnityEngine.CoreModule.dll",
-            "References/0Harmony.dll",
+          for file in \
+            "References/MelonLoader.dll" \
+            "References/BoneLib.dll" \
+            "References/UnityEngine.CoreModule.dll" \
+            "References/0Harmony.dll" \
             "References/Il2CppSLZ.Marrow (1).dll"
-          )
-
-          foreach ($file in $files) {
-            if (!(Test-Path $file)) {
-              Write-Error "Missing reference: $file"
+          do
+            if [ ! -f "$file" ]; then
+              echo "Missing reference: $file"
               exit 1
-            }
-          }
+            fi
+          done
 
       - name: Build TCD FOR LIFE
         run: dotnet build TCDForLife.csproj --configuration Release
